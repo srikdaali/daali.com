@@ -4,6 +4,7 @@ import "@/styles/t/contact-file.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { logProfileViewAction } from "@/app/actions";
 import { findByName, formatDate, fullName, location, type Person } from "@/lib/data";
 import { canView, useSession } from "@/lib/session";
 
@@ -143,6 +144,8 @@ function LockBtn({ href }: { href: string }) {
 
 const SHOWN = 2; // rows of each section visible in the preview edition
 
+let lastViewed = "";
+
 export function ContactFile({ person: p }: { person: Person }) {
   const session = useSession();
   const router = useRouter();
@@ -155,6 +158,12 @@ export function ContactFile({ person: p }: { person: Person }) {
   const [current, setCurrent] = useState<string | null>(null);
   const nameRow = useRef<HTMLDivElement>(null);
   const [today, setToday] = useState("");
+
+  useEffect(() => {
+    if (lastViewed === p.slug) return;
+    lastViewed = p.slug;
+    logProfileViewAction(p.slug, document.referrer).catch(() => {});
+  }, [p.slug]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only date, avoids a hydration mismatch

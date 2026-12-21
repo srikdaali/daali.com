@@ -4,7 +4,8 @@ import "@/styles/t/login.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { updateSession } from "@/lib/session";
+import { loginAction } from "@/app/actions";
+import { replaceSession, updateSession } from "@/lib/session";
 import { AuthShell, isEmail } from "./AuthShell";
 
 export function LoginForm() {
@@ -13,8 +14,10 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<null | { email: boolean; password: boolean }>(null);
+  const [serverError, setServerError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const emailOk = isEmail(email);
     const passwordOk = password.trim().length > 0;
@@ -22,7 +25,19 @@ export function LoginForm() {
       setError({ email: !emailOk, password: !passwordOk });
       return;
     }
-    // Preview build: any valid email and password signs you in to a demo account.
+    setBusy(true);
+    const r = await loginAction({ email, password }).catch(() => ({ ok: false as const, error: "Something went wrong. Try again." }));
+    setBusy(false);
+    if (r.ok) {
+      replaceSession(r.session);
+      router.push(next);
+      return;
+    }
+    if (r.error !== "nodb") {
+      setServerError(r.error);
+      return;
+    }
+    // No database connected: any valid email and password signs you in to a demo account.
     const name = email.split("@")[0].split(/[._-]/);
     updateSession((s) => ({
       loggedIn: true,
@@ -33,7 +48,10 @@ export function LoginForm() {
     router.push(next);
   };
 
-  const clear = () => setError(null);
+  const clear = () => {
+    setError(null);
+    setServerError("");
+  };
   const red = { borderColor: "#B3261E" };
 
   return (
@@ -80,11 +98,11 @@ export function LoginForm() {
           <input type="password" id="password" name="password" placeholder="••••••••" autoComplete="current-password" value={password}
             style={error?.password ? red : undefined} onChange={(e) => { clear(); setPassword(e.target.value); }} />
         </div>
-        <p className={`login-error${error ? " visible" : ""}`} role="alert">Enter a valid email and password to continue.</p>
+        <p className={`login-error${error || serverError ? " visible" : ""}`} role="alert">{serverError || "Enter a valid email and password to continue."}</p>
         <div className="row-between">
           <Link href="/forgot-password" className="forgot-link">Forgot your password?</Link>
         </div>
-        <button type="submit" className="btn-login">Log in</button>
+        <button type="submit" className="btn-login" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
       </form>
 
       <div className="divider-row">

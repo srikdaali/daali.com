@@ -9,6 +9,7 @@ export type Address = { period: string; street: string; city: string; state: str
 export type Relative = { name: string; ageBand: string; match: "Probable" | "Possible"; basis: string };
 
 export type Person = {
+  adl: number; // record id used by the database tables (searches, profile_views, report_pulls)
   slug: string;
   firstName: string;
   middleInitial: string;

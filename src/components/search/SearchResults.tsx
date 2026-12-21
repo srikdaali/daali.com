@@ -4,6 +4,7 @@ import "@/styles/t/search.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { logSearchAction } from "@/app/actions";
 import { detailCount, findByName, fullName, location, searchPeople, stateName, type Person } from "@/lib/data";
 
 const MIN = 18;
@@ -77,6 +78,9 @@ const Chevron = ({ className = "chevron", size = 14 }: { className?: string; siz
   </svg>
 );
 
+// Guards against logging the same search twice (React dev mode runs effects twice).
+let lastLogged = "";
+
 export function SearchResults() {
   const params = useSearchParams();
   const router = useRouter();
@@ -97,6 +101,20 @@ export function SearchResults() {
     () => searchPeople({ firstName: first, lastName: last, location: loc, state: state || undefined, ageMin: ageMin ?? undefined, ageMax: ageMax ?? undefined }),
     [first, last, loc, state, ageMin, ageMax],
   );
+  useEffect(() => {
+    const key = JSON.stringify([first, last, loc, state, ageMin, ageMax]);
+    if (key === lastLogged || (!first && !last)) return;
+    lastLogged = key;
+    logSearchAction({
+      firstName: first,
+      lastName: last,
+      location: loc || (state ? stateName(state) : ""),
+      ageMin: ageMin ?? undefined,
+      ageMax: ageMax ?? undefined,
+      resultSlugs: results.map((p) => p.slug),
+    }).catch(() => {});
+  }, [first, last, loc, state, ageMin, ageMax, results]);
+
   const stateCounts = useMemo(() => {
     const m = new Map<string, number>();
     nameMatches.forEach((p) => m.set(p.state, (m.get(p.state) ?? 0) + 1));

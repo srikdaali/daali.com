@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { demoMember, formatDate, plans } from "@/lib/data";
-import { signOut, updateSession, useSession } from "@/lib/session";
+import { cancelMembershipAction, logoutAction } from "@/app/actions";
+import { replaceSession, signOut, updateSession, useServerState, useSession } from "@/lib/session";
 
 export function AccountPanels() {
   const s = useSession();
   const router = useRouter();
+  const { db } = useServerState();
   const me = demoMember;
-  const subscribed = s.plan === "unlimited" || !s.loggedIn; // the logged-out demo shows the sample member
+  const subscribed = s.plan === "unlimited" || (!db && !s.loggedIn); // the logged-out demo shows the sample member
   const name = s.loggedIn && s.firstName ? `${s.firstName} ${s.lastName}`.trim() : `${me.firstName} ${me.lastName}`;
   const email = s.loggedIn && s.email ? s.email : "alex.rivera@example.com";
 
@@ -29,8 +31,12 @@ export function AccountPanels() {
             <button
               type="button"
               className="dl-btn ghost"
-              onClick={() => {
-                if (s.loggedIn) updateSession({ plan: "none" });
+              onClick={async () => {
+                if (!s.loggedIn) return;
+                if (db) {
+                  const r = await cancelMembershipAction();
+                  if (r.ok) replaceSession(r.session);
+                } else updateSession({ plan: "none" });
               }}
               disabled={!s.loggedIn}
               title={s.loggedIn ? undefined : "Log in to manage a membership"}
@@ -54,7 +60,7 @@ export function AccountPanels() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
           <Link href="/privacyrequest" className="dl-link" style={{ fontSize: 14 }}>Privacy choices &amp; listing removal</Link>
           {s.loggedIn && (
-            <button type="button" className="dl-btn ghost" style={{ marginLeft: "auto" }} onClick={() => { signOut(); router.push("/"); }}>
+            <button type="button" className="dl-btn ghost" style={{ marginLeft: "auto" }} onClick={async () => { await logoutAction().catch(() => {}); signOut(); router.push("/"); }}>
               Log out
             </button>
           )}

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { demoMember, formatDate } from "@/lib/data";
-import { timeAgo, useSession } from "@/lib/session";
+import { timeAgo, useServerState, useSession } from "@/lib/session";
 
 type Row = { first: string; last: string; location: string; when: string };
 
 export function SearchHistory({ limit }: { limit?: number }) {
   const s = useSession();
+  const { db } = useServerState();
   const mine: Row[] = s.recent.map((r) => ({ first: r.first, last: r.last, location: r.location, when: timeAgo(r.at) }));
   const demo: Row[] = demoMember.searchHistory.map((h) => ({
     first: h.firstName,
@@ -15,7 +16,8 @@ export function SearchHistory({ limit }: { limit?: number }) {
     location: h.location,
     when: formatDate(h.date, { month: "short", day: "numeric" }),
   }));
-  const rows = [...mine, ...demo].slice(0, limit);
+  const rows = (db ? mine : [...mine, ...demo]).slice(0, limit);
+  if (rows.length === 0) return <p style={{ fontSize: 14 }}>No searches yet.</p>;
   return (
     <ul className="dl-rows">
       {rows.map((r, i) => {

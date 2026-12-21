@@ -2,7 +2,8 @@
 // Run: npx tsx scripts/generate-sample-people.ts
 // Every person, phone number, email and address it writes is made up.
 import { writeFileSync } from "node:fs";
-import type { Address, Email, Person, Phone, Relative } from "../src/lib/data";
+import type { Address, Email, Person as FullPerson, Phone, Relative } from "../src/lib/data";
+type Person = Omit<FullPerson, "adl">;
 
 const FIRST = [
   "Michael", "Sarah", "David", "Emily", "Robert", "Jennifer", "James", "Maria",
@@ -170,5 +171,5 @@ function makePeople(): Person[] {
   return people;
 }
 
-writeFileSync(new URL("../data/people.json", import.meta.url), JSON.stringify(makePeople(), null, 2) + "\n");
+writeFileSync(new URL("../data/people.json", import.meta.url), JSON.stringify(makePeople().map((p, i) => ({ adl: 1000000001 + i, ...p })), null, 2) + "\n");
 console.log("Wrote data/people.json");

@@ -111,12 +111,12 @@ export const recoveryStory = (
 export const otpStory = (eyebrow: string, channel: "inbox" | "phone") => (
   <SecurityStory
     eyebrow={eyebrow}
-    headline={<>One code.<br />No password<br /><em>to remember.</em></>}
-    sub="We use one-time codes instead of passwords. Nothing for you to create, forget, or reuse across sites."
+    headline={<>One code.<br />Quick check.<br /><em>You&apos;re in.</em></>}
+    sub="A one-time code confirms the address is yours before we create your account."
     items={[
-      ["shield", "Nothing to steal", "This code expires in minutes and only works once. There's no password sitting in a database for a breach to expose."],
+      ["shield", "Short-lived", "This code expires in minutes and only works once."],
       ["check", "Confirms it's really you", `Only someone with access to your ${channel} can complete sign-in, which blocks most automated account takeover attempts.`],
-      ["lock", "No reused passwords", "Most account compromises come from passwords reused elsewhere. Skipping one removes that risk entirely."],
+      ["lock", "Stored safely", "Your password is stored only as a salted hash, never as plain text."],
     ]}
   />
 );

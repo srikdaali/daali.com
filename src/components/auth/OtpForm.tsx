@@ -4,7 +4,6 @@ import "@/styles/t/verify-otp.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { updateSession } from "@/lib/session";
 import { AlertIcon, AuthShell, BackChevron, otpStory } from "./AuthShell";
 import { useCooldown } from "./useCooldown";
 
@@ -37,8 +36,8 @@ export function OtpForm({ channel }: { channel: "email" | "phone" }) {
     if (!complete) return;
     if (digits.join("") === DEMO_CODE) {
       setVerified(true);
-      updateSession(channel === "email" ? { loggedIn: true, email: target } : { loggedIn: true, phone: target });
-      setTimeout(() => router.push(next), 1200);
+      const q = new URLSearchParams({ [channel]: target, next });
+      setTimeout(() => router.push(`/signup/details?${q}`), 1200);
     } else {
       setError(true);
       setShake(true);

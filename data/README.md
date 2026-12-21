@@ -14,6 +14,7 @@ An array of people. Fields (see the `Person` type in `src/lib/data.ts`):
 
 | Field | Type | Notes |
 | --- | --- | --- |
+| `adl` | number | Unique record id, used by the database tables (`searches`, `profile_views`, `report_pulls`) |
 | `slug` | string | Unique, URL-safe, e.g. `michael-j-williams-los-angeles-ca` |
 | `firstName`, `middleInitial`, `lastName` | string | |
 | `aka` | string[] | Other names |

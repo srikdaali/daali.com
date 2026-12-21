@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { fullName, getPerson, location, people } from "@/lib/data";
-import { updateSession } from "@/lib/session";
+import { purchaseAction } from "@/app/actions";
+import { replaceSession, updateSession } from "@/lib/session";
 import { BrandMark } from "../Brand";
 
 type Method = "paypal" | "card" | "venmo" | "apple" | "google";
@@ -58,6 +59,8 @@ export function Checkout() {
   const [error, setError] = useState(false);
   const [card, setCard] = useState({ number: "", expiry: "", cvc: "", name: "" });
   const [bad, setBad] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const subscription = plan === "unlimited";
   const buttonText =
@@ -71,7 +74,7 @@ export function Checkout() {
     setBad({});
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     let ok = certify;
     if (method === "card") {
@@ -88,7 +91,26 @@ export function Checkout() {
       setError(true);
       return;
     }
-    // Preview build: no payment is taken. Record the purchase in the demo session.
+    // No payment provider is connected yet: no money moves and card details are never sent.
+    setBusy(true);
+    setServerError("");
+    const r = await purchaseAction({ plan, personSlug: p.slug }).catch(() => ({ ok: false as const, error: "Something went wrong. Try again." }));
+    setBusy(false);
+    if (!r.ok && r.error === "login") {
+      const back = `/checkout?plan=${plan}&person=${encodeURIComponent(p.slug)}`;
+      router.push(`/signup?next=${encodeURIComponent(back)}`);
+      return;
+    }
+    if (!r.ok && r.error !== "nodb") {
+      setServerError(r.error);
+      return;
+    }
+    if (r.ok) {
+      replaceSession(r.session);
+      router.push(`/checkout/confirmed?plan=${plan}&person=${encodeURIComponent(p.slug)}`);
+      return;
+    }
+    // No database connected: record the purchase in the demo session only.
     updateSession((s) => ({
       loggedIn: true,
       plan: subscription ? "unlimited" : s.plan,
@@ -361,7 +383,8 @@ export function Checkout() {
                 I agree that I will not use this service or any information provided to make decisions about consumer credit, employment, insurance, tenant screening, or any purpose that would require FCRA compliance.
               </p>
               <p className={`field-error${error ? " visible" : ""}`} role="alert">Please check your details and agree to the terms to continue.</p>
-              <button type="submit" className="btn-pay">{buttonText}</button>
+              {serverError && <p className="payment-disclosure" role="alert" style={{ color: "#B3261E" }}>{serverError}</p>}
+              <button type="submit" className="btn-pay" disabled={busy}>{busy ? "Processing…" : buttonText}</button>
               <p className="checkout-trust-row">
                 <LockSm size={12} stroke="currentColor" w={1.6} />
                 256-bit encrypted &nbsp;·&nbsp; No hidden fees

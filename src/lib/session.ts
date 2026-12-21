@@ -1,7 +1,9 @@
 "use client";
 
-// Demo-only session kept in localStorage so the prototype can show logged-in,
-// unlocked and subscribed states. Replace with real auth and billing later.
+// Client-side copy of the signed-in state. When the database is connected
+// (DATABASE_URL set on the server) <SessionSync> fills it from the session cookie
+// and the server is the source of truth. Without a database it falls back to a
+// demo session kept only in this browser.
 import { useSyncExternalStore } from "react";
 
 export type Session = {
@@ -43,9 +45,41 @@ export function updateSession(patch: Partial<Session> | ((s: Session) => Partial
   listeners.forEach((l) => l());
 }
 
+export function replaceSession(next: Session) {
+  window.localStorage.setItem(KEY, JSON.stringify(next));
+  listeners.forEach((l) => l());
+}
+
+/** True for a moment after sign-out so the member-area guard doesn't redirect to /login. */
+export let signingOut = false;
+
 export function signOut() {
+  signingOut = true;
+  setTimeout(() => (signingOut = false), 1500);
   window.localStorage.removeItem(KEY);
   listeners.forEach((l) => l());
+}
+
+// ---- whether the server has a database, learned once per page load ----
+type ServerState = { synced: boolean; db: boolean };
+let server: ServerState = { synced: false, db: false };
+const SERVER_INITIAL: ServerState = { synced: false, db: false };
+const serverListeners = new Set<() => void>();
+
+export function setServerState(next: ServerState) {
+  server = next;
+  serverListeners.forEach((l) => l());
+}
+
+export function useServerState() {
+  return useSyncExternalStore(
+    (cb) => {
+      serverListeners.add(cb);
+      return () => serverListeners.delete(cb);
+    },
+    () => server,
+    () => SERVER_INITIAL,
+  );
 }
 
 function subscribe(cb: () => void) {

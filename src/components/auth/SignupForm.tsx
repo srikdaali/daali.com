@@ -4,7 +4,7 @@ import "@/styles/t/signup-desktop.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { updateSession } from "@/lib/session";
+import { updateSession, useServerState } from "@/lib/session";
 import { AuthShell, isEmail } from "./AuthShell";
 
 export function SignupForm() {
@@ -13,6 +13,8 @@ export function SignupForm() {
   const nextQs = next ? `&next=${encodeURIComponent(next)}` : "";
   const [email, setEmail] = useState("");
   const [error, setError] = useState(false);
+  const [note, setNote] = useState("");
+  const { db } = useServerState();
 
   const cont = () => {
     if (!isEmail(email)) {
@@ -22,8 +24,12 @@ export function SignupForm() {
     router.push(`/signup/verify-email?email=${encodeURIComponent(email.trim())}${nextQs}`);
   };
 
-  // Preview build: social sign-in buttons create a demo session instead of calling Google or Apple.
+  // Google and Apple sign-in are not connected yet. Without a database they create a demo session.
   const social = (provider: string) => {
+    if (db) {
+      setNote(`${provider === "google" ? "Google" : "Apple"} sign-in isn't connected yet. Use your email below for now.`);
+      return;
+    }
     updateSession({ loggedIn: true, email: `you@${provider}.example`, firstName: "Alex", lastName: "Rivera" });
     router.push(next || "/members");
   };
@@ -89,10 +95,10 @@ export function SignupForm() {
       <div className="field">
         <input type="email" id="signupEmail" aria-label="Email address" placeholder="Email address" autoComplete="email" value={email}
           style={error ? { borderColor: "#B3261E" } : undefined}
-          onChange={(e) => { setError(false); setEmail(e.target.value); }}
+          onChange={(e) => { setError(false); setNote(""); setEmail(e.target.value); }}
           onKeyDown={(e) => e.key === "Enter" && cont()} />
       </div>
-      <p className={`email-error${error ? " visible" : ""}`} role="alert">That doesn&apos;t look like a valid email address.</p>
+      <p className={`email-error${error || note ? " visible" : ""}`} role="alert">{note || "That doesn’t look like a valid email address."}</p>
       <button type="button" className="btn-continue" onClick={cont}>Continue</button>
       <div className="form-top">
         <Link href="/login" className="login-link">Already have an account? Log in</Link>

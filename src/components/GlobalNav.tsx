@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CITY_LIST, LAST_NAMES, stateName } from "@/lib/data";
+import { logoutAction } from "@/app/actions";
 import { initials, rememberSearch, signOut, timeAgo, useSession } from "@/lib/session";
 import { Brand } from "./Brand";
 import { SuggestInput } from "./SuggestInput";
@@ -147,7 +148,8 @@ export function GlobalNav() {
                   type="button"
                   className="menu-item"
                   role="menuitem"
-                  onClick={() => {
+                  onClick={async () => {
+                    await logoutAction().catch(() => {});
                     signOut();
                     setMenu("none");
                     router.push("/");
