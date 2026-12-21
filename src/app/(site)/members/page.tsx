@@ -1,88 +1,103 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Panel, SearchHistory } from "@/components/MemberBits";
 import { PostCard } from "@/components/PostCard";
-import { VerifyDialog } from "@/components/VerifyDialog";
+import { SearchHistory } from "@/components/members/SearchHistory";
+import { VerifyDialog } from "@/components/members/VerifyDialog";
 import { demoMember, posts } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 const checks = ["Local, state & federal court filings", "Civil & criminal records", "Judgments & liens", "Foreclosures & bankruptcies", "Sensitive legal information"];
+const connections = [
+  ["family", "Family & friends"],
+  ["neighbors", "Neighbors"],
+  ["classmates", "Classmates"],
+] as const;
 
 export default function Dashboard() {
   const me = demoMember;
   return (
-    <div className="space-y-10">
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <Panel title="My profile" icon="🪪">
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4 text-center">
-            <span className="grid h-20 w-20 place-items-center rounded-3xl bg-marigold-soft font-display text-3xl">{me.firstName[0]}{me.lastName[0]}</span>
-            <p className="text-sm text-muted">See a summary of everything public about you. Verify your details to get started.</p>
+    <>
+      <div className="dl-grid c3">
+        <section className="dl-panel">
+          <p className="lab">01 · My profile</p>
+          <h2>See what&apos;s public about you</h2>
+          <div className="fill" style={{ display: "grid", placeItems: "center", padding: "12px 0 20px" }}>
+            <span className="dl-avatar" style={{ width: 72, height: 72, fontSize: 26 }}>{me.firstName[0]}{me.lastName[0]}</span>
           </div>
-          <VerifyDialog defaults={me} />
-        </Panel>
+          <p>Verify your details to get a summary of every public record tied to your name.</p>
+          <VerifyDialog />
+        </section>
 
-        <Panel title="Who's searching for you" icon="👀">
-          <p className="text-sm text-muted">People look each other up on daali every day. Here&apos;s recent activity on your name.</p>
-          <ul className="mt-4 flex-1 space-y-2">
+        <section className="dl-panel">
+          <p className="lab">02 · Who&apos;s searching for you</p>
+          <h2>{me.searchedBy.length} recent lookups</h2>
+          <ul className="dl-rows fill" style={{ marginBottom: 16 }}>
             {me.searchedBy.slice(0, 2).map((s) => (
-              <li key={s.who + s.when} className="rounded-xl bg-paper px-4 py-3 text-sm">
-                <span className="font-semibold">{s.who}</span> <span className="text-muted">· {s.when}</span>
+              <li key={s.who + s.when}>
+                <span>{s.who}</span>
+                <span className="m">{s.when}</span>
               </li>
             ))}
           </ul>
-          <Link href="/members/activity/wsfy" className="btn-ghost mt-4 w-full text-sm">See all activity</Link>
-        </Panel>
+          <Link href="/members/activity/wsfy" className="dl-btn ghost block">See all activity</Link>
+        </section>
 
-        <Panel title="Background report" icon="📜">
-          <p className="text-sm text-muted">Check what shows up about you in public records. We look for:</p>
-          <ul className="mt-3 flex-1 space-y-1.5 text-sm">
-            {checks.map((c) => <li key={c} className="flex gap-2"><span className="text-marigold">◆</span>{c}</li>)}
+        <section className="dl-panel">
+          <p className="lab">03 · Background report</p>
+          <h2>Check your own record</h2>
+          <p>We look for:</p>
+          <ul className="dl-checks fill">
+            {checks.map((c) => <li key={c}>{c}</li>)}
           </ul>
-          <VerifyDialog label="Run my report" className="btn-primary mt-4 w-full text-sm" defaults={me} />
-        </Panel>
+          <VerifyDialog label="Run my report" variant="ink" />
+        </section>
 
-        <Panel title="Search history" icon="🕘">
-          <SearchHistory limit={3} />
-          <Link href="/members/find-people#history" className="mt-auto pt-3 text-sm font-semibold text-iris hover:underline">View full history →</Link>
-        </Panel>
+        <section className="dl-panel">
+          <p className="lab">04 · Search history</p>
+          <h2>Recent searches</h2>
+          <div className="fill"><SearchHistory limit={3} /></div>
+          <Link href="/members/find-people#history" className="dl-link" style={{ alignSelf: "flex-start", marginTop: 12, fontSize: 14 }}>View full history</Link>
+        </section>
 
-        <Panel title="Connections" icon="🤝">
-          <p className="text-sm text-muted">Explore what&apos;s public about the people around you.</p>
-          <ul className="mt-4 flex-1 space-y-2">
-            {[["family", "Family & friends"], ["neighbors", "Neighbors"], ["classmates", "Classmates"]].map(([id, label]) => (
+        <section className="dl-panel">
+          <p className="lab">05 · Connections</p>
+          <h2>The people around you</h2>
+          <ul className="dl-rows fill">
+            {connections.map(([id, label]) => (
               <li key={id}>
-                <Link href={`/members/find-people#${id}`} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-semibold hover:border-iris">
-                  {label} <span className="text-iris">→</span>
-                </Link>
+                <Link href={`/members/find-people#${id}`}>{label}</Link>
+                <span className="m">→</span>
               </li>
             ))}
           </ul>
-        </Panel>
+        </section>
 
-        <Panel title="Your stars this week" icon="✨" className="bg-ink text-white">
-          <p className="text-sm text-white/70">Verify your birthday to get your sun sign and a fresh horoscope every Monday.</p>
-          <div className="my-4 flex flex-1 items-center justify-center">
-            <svg viewBox="0 0 120 120" className="h-28 w-28" aria-hidden="true">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--color-marigold)" strokeOpacity=".5" />
-              <circle cx="60" cy="60" r="34" fill="none" stroke="var(--color-iris)" />
+        <section className="dl-panel ink">
+          <p className="lab">06 · Astrology</p>
+          <h2>Your stars this week</h2>
+          <div className="fill" style={{ display: "grid", placeItems: "center", padding: "8px 0 16px" }}>
+            <svg viewBox="0 0 120 120" width="104" height="104" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#8AA68C" strokeOpacity=".6" />
+              <circle cx="60" cy="60" r="34" fill="none" stroke="#FF4FCB" strokeOpacity=".7" strokeDasharray="1 5" strokeLinecap="round" />
               {Array.from({ length: 12 }, (_, i) => {
                 const a = (i / 12) * Math.PI * 2;
-                return <circle key={i} cx={60 + Math.cos(a) * 50} cy={60 + Math.sin(a) * 50} r="3" fill="var(--color-marigold)" />;
+                return <circle key={i} cx={60 + Math.cos(a) * 50} cy={60 + Math.sin(a) * 50} r="2.5" fill="#8AA68C" />;
               })}
-              <circle cx="60" cy="60" r="8" fill="var(--color-marigold)" />
+              <circle cx="60" cy="60" r="7" fill="#FF4FCB" />
             </svg>
           </div>
-          <VerifyDialog label="Add my birthday" className="btn-primary w-full text-sm" defaults={me} />
-        </Panel>
+          <p>Verify your birthday to get your sun sign and a fresh horoscope every Monday.</p>
+          <VerifyDialog label="Add my birthday" />
+        </section>
       </div>
 
-      <section>
-        <h2 className="mb-5 font-display text-2xl">From the journal</h2>
-        <div className="grid gap-5 md:grid-cols-3">
+      <section className="dl-sec">
+        <div className="dl-sec-head"><em>07</em><h2>From the blog</h2></div>
+        <div className="dl-grid c3">
           {posts.slice(0, 3).map((p) => <PostCard key={p.slug} post={p} />)}
         </div>
       </section>
-    </div>
+    </>
   );
 }

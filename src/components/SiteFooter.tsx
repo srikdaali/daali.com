@@ -1,75 +1,67 @@
 import Link from "next/link";
-import { Logo } from "./Logo";
+import { Brand } from "./Brand";
 
 const cols = [
   {
-    title: "Explore",
+    title: "Company",
     links: [
-      { href: "/people-search", label: "People directory" },
-      { href: "/phone-search", label: "Reverse phone lookup" },
-      { href: "/members/find-people", label: "Find people & connections" },
-      { href: "/members/activity/wsfy", label: "Who's searching for you" },
+      ["/contact-us", "Contact us"],
+      ["/blog", "Blog"],
+      ["/help", "FAQs"],
     ],
   },
   {
-    title: "Your account",
+    title: "Services",
     links: [
-      { href: "/join", label: "Join daali" },
-      { href: "/login", label: "Log in" },
-      { href: "/members", label: "Member dashboard" },
-      { href: "/members/my-account", label: "Manage membership" },
+      ["/members/activity/wsfy", "See who's searching for you"],
+      ["/members/find-people", "Connect with friends & find people"],
+      ["/members/my-account", "Manage your membership"],
     ],
   },
   {
-    title: "daali",
+    title: "Directories",
     links: [
-      { href: "/blog", label: "Journal" },
-      { href: "/help", label: "Help & FAQs" },
-      { href: "/contact-us", label: "Contact" },
+      ["/people-search", "People search"],
+      ["/phone-search", "Phone search"],
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-ink text-white/80">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="space-y-4">
-          <Logo light />
-          <p className="max-w-sm text-sm leading-relaxed text-white/65">
-            daali brings together publicly available records from third-party sources and arranges them so they are
-            easy to read. Records can be incomplete or out of date, so double-check anything important.
+    <footer className="dl-footer">
+      <div className="dl-footer-inner">
+        <div>
+          <Brand tone="dark" size={30} />
+          <p className="dl-footer-about">
+            <strong style={{ color: "var(--parchment)" }}>About our data.</strong> daali gathers publicly available
+            information from third-party sources and organizes it so it is easy to read. Records can be incomplete or
+            out of date.
           </p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-marigold">{c.title}</h2>
-            <ul className="space-y-2.5 text-sm">
-              {c.links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="hover:text-white">
-                    {l.label}
-                  </Link>
-                </li>
+            <h2>{c.title}</h2>
+            <ul>
+              {c.links.map(([href, label]) => (
+                <li key={href}><Link href={href}>{label}</Link></li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto max-w-7xl space-y-4 px-5 py-8 text-xs leading-relaxed text-white/55">
-          <p>
-            <strong className="text-white/80">Important:</strong> daali is not a consumer reporting agency under the Fair
-            Credit Reporting Act (FCRA). You may not use daali, or any information from it, to decide on someone&apos;s
-            eligibility for employment, housing, credit, insurance, or any other purpose covered by the FCRA.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span>© {2026} daali</span>
-            <Link href="/user-agreement" className="hover:text-white">Terms of Service</Link>
-            <Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
-            <Link href="/privacyrequest" className="hover:text-white">Do Not Sell or Share My Info</Link>
-          </div>
-        </div>
+      <div className="dl-footer-legal">
+        <p>
+          daali is not a consumer reporting agency as defined by the Fair Credit Reporting Act (FCRA). You may not use
+          daali or any information from it to make decisions about credit, employment, insurance, housing, or any
+          other purpose that would require FCRA compliance.
+        </p>
+        <nav aria-label="Legal">
+          <span>© 2026 daali</span>
+          <Link href="/user-agreement">Terms of Service</Link>
+          <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href="/privacyrequest">Do Not Sell My Personal Information</Link>
+        </nav>
       </div>
     </footer>
   );

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatDate } from "@/components/PostCard";
-import { getPost, posts } from "@/lib/data";
+import { formatDate, getPost, posts } from "@/lib/data";
 
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
@@ -17,12 +16,13 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = getPost((await params).slug);
   if (!post) notFound();
   return (
-    <article className="mx-auto max-w-3xl px-5 py-14">
-      <Link href="/blog" className="text-sm font-semibold text-iris hover:underline">← All articles</Link>
-      <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">{post.title}</h1>
-      <p className="mt-3 text-sm text-muted">{formatDate(post.date)} · {post.readMinutes} min read</p>
-      <p className="mt-8 text-xl leading-relaxed text-ink/80">{post.excerpt}</p>
-      <div className="prose-daali mt-8">{post.body.map((para, i) => <p key={i}>{para}</p>)}</div>
+    <article className="dl-page narrow">
+      <Link href="/blog" className="dl-link" style={{ fontSize: 14 }}>← All articles</Link>
+      <p className="dl-eyebrow" style={{ marginTop: 28 }}>{formatDate(post.date, { month: "long", day: "numeric", year: "numeric" })} · {post.readMinutes} min read</p>
+      <h1 className="dl-h1">{post.title}</h1>
+      <p className="dl-lede" style={{ fontSize: 19 }}>{post.excerpt}</p>
+      <hr className="dl-rule" />
+      <div className="dl-prose">{post.body.map((para, i) => <p key={i}>{para}</p>)}</div>
     </article>
   );
 }

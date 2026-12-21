@@ -1,62 +1,73 @@
-// Sample data for the daali prototype. Every person, phone number and record
-// below is invented. Swap these helpers for calls to a real data provider later.
+// Sample data for the daali prototype. Every person, phone number, email and
+// record below is invented. Swap these helpers for a real data provider later.
+
+export type Phone = { number: string; type: "Mobile" | "Landline" | "VoIP"; carrier: string; status: "verified" | "new" | null; lastSeen: string };
+export type Email = { address: string; type: "Personal" | "Work"; status: "verified" | null; lastSeen: string };
+export type Address = { period: string; street: string; city: string; state: string; zip: string; type: "House" | "Apartment" | "Condo"; current: boolean };
+export type Relative = { name: string; ageBand: string; match: "Probable" | "Possible"; basis: string };
 
 export type Person = {
   slug: string;
   firstName: string;
   middleInitial: string;
   lastName: string;
+  aka: string[];
   age: number;
   city: string;
   state: string;
   zip: string;
-  phones: string[];
-  emails: string[];
-  pastAddresses: { street: string; city: string; state: string; years: string }[];
-  currentStreet: string;
-  relatives: string[];
-  associates: string[];
-  education: string;
+  phones: Phone[];
+  emails: Email[];
+  addresses: Address[]; // newest first, first one is current
+  relatives: Relative[];
+  school: { name: string; city: string; state: string; year: number };
   occupation: string;
-  records: { courts: number; liens: number; bankruptcies: number; properties: number };
-  birthMonth: number;
+  recordsUpdated: string; // ISO date
+  backgroundReports: number;
+  personalDetails: number;
 };
 
 const FIRST = [
-  "Amara", "Benjamin", "Chloe", "Daniel", "Elena", "Farhan", "Grace", "Hiro",
-  "Isabel", "Jamal", "Keira", "Lucas", "Maya", "Nikhil", "Olivia", "Priya",
-  "Quinn", "Rafael", "Sofia", "Theo", "Uma", "Victor", "Willa", "Yusuf",
-  "Zara", "Aiden", "Bianca", "Caleb", "Divya", "Ethan",
+  "Michael", "Sarah", "David", "Emily", "Robert", "Jennifer", "James", "Maria",
+  "Daniel", "Olivia", "Anthony", "Priya", "Kevin", "Grace", "Marcus", "Hannah",
+  "Luis", "Natalie", "Samuel", "Aisha", "Thomas", "Chloe", "Andre", "Megan",
+  "Victor", "Lauren", "Brian", "Sofia", "Eric", "Rachel",
 ];
 const LAST = [
-  "Alvarez", "Brennan", "Chandra", "Delgado", "Ellison", "Fontaine", "Garcia",
-  "Hollis", "Iyer", "Jensen", "Kowalski", "Lindqvist", "Moreno", "Nakamura",
-  "Okafor", "Patel", "Quintero", "Reddy", "Sullivan", "Thornton", "Underwood",
-  "Valdez", "Whitaker", "Xu", "Young", "Zimmerman", "Smith", "Washington",
-  "Rao", "Kim",
+  "Williams", "Jones", "Chen", "Rodriguez", "Kim", "Brown", "Smith", "Garcia",
+  "Johnson", "Patel", "Nguyen", "Miller", "Davis", "Martinez", "Washington",
+  "Lopez", "Anderson", "Taylor", "Thomas", "Moore", "Jackson", "Lee", "Harris",
+  "Clark", "Lewis", "Walker", "Young", "Allen", "Wright", "Scott", "Baker",
+  "Evans", "Fitzgerald", "Ortiz", "Quinn", "Reyes", "Ueda", "Vance", "Xiong",
+  "Zimmerman", "Iyer", "Hughes", "Owens", "Kowalski",
 ];
-const PLACES: [string, string, string][] = [
-  ["Austin", "TX", "78704"], ["Denver", "CO", "80205"], ["Portland", "OR", "97214"],
-  ["Raleigh", "NC", "27601"], ["Columbus", "OH", "43215"], ["San Diego", "CA", "92104"],
-  ["Madison", "WI", "53703"], ["Tampa", "FL", "33602"], ["Boise", "ID", "83702"],
-  ["Pittsburgh", "PA", "15213"], ["Phoenix", "AZ", "85004"], ["Seattle", "WA", "98103"],
-  ["Nashville", "TN", "37203"], ["Sacramento", "CA", "95814"], ["Brooklyn", "NY", "11215"],
+const NICK: Record<string, string[]> = {
+  Michael: ["Mike", "Mikey"], Robert: ["Bob", "Rob"], Jennifer: ["Jen", "Jenny"], James: ["Jim", "Jamie"],
+  Daniel: ["Dan", "Danny"], David: ["Dave"], Anthony: ["Tony"], Samuel: ["Sam"], Thomas: ["Tom"],
+  Sarah: ["Sally"], Natalie: ["Nat"], Victor: ["Vic"], Megan: ["Meg"], Rachel: ["Rae"], Emily: ["Em"],
+};
+const PLACES: [string, string, string, string][] = [
+  ["Los Angeles", "CA", "90021", "213"], ["Santa Monica", "CA", "90405", "310"], ["San Diego", "CA", "92104", "619"],
+  ["New York", "NY", "10118", "212"], ["Brooklyn", "NY", "11211", "718"], ["Chicago", "IL", "60601", "312"],
+  ["Austin", "TX", "78704", "512"], ["Houston", "TX", "77002", "713"], ["Denver", "CO", "80205", "303"],
+  ["Miami", "FL", "33130", "305"], ["Tampa", "FL", "33602", "813"], ["Phoenix", "AZ", "85004", "602"],
+  ["Atlanta", "GA", "30303", "404"], ["Seattle", "WA", "98103", "206"], ["Portland", "OR", "97214", "503"],
+  ["Boston", "MA", "02116", "617"], ["Nashville", "TN", "37203", "615"], ["Columbus", "OH", "43215", "614"],
 ];
 const STREETS = [
-  "Maple Ave", "Cedar Ln", "Harbor St", "Willow Dr", "Juniper Ct", "Orchard Rd",
-  "Lakeview Blvd", "Sunset Ter", "Birch Way", "Magnolia St", "Ridge Rd", "Elm St",
+  "Wright St", "Overland Ave", "Pico Blvd", "Sepulveda Blvd", "6th St", "Bedford Ave", "Wacker Dr",
+  "Wilshire Blvd", "Maple Ave", "Cedar Ln", "Harbor St", "Willow Dr", "Orchard Rd", "Lakeview Blvd",
+  "Sunset Ter", "Magnolia St", "Ridge Rd", "Elm St", "Congress Ave", "Peachtree St",
 ];
+const CARRIERS = ["Verizon", "T-Mobile", "AT&T", "US Cellular", "Google Fi"];
+const DOMAINS = ["gmail.com", "outlook.com", "yahoo.com", "icloud.com", "proton.me"];
 const JOBS = [
-  "Registered Nurse", "Software Engineer", "High School Teacher", "Electrician",
-  "Graphic Designer", "Accountant", "Restaurant Manager", "Civil Engineer",
-  "Pharmacist", "Real Estate Agent", "Physical Therapist", "Small Business Owner",
+  "Registered Nurse", "Software Engineer", "High School Teacher", "Electrician", "Graphic Designer",
+  "Accountant", "Restaurant Manager", "Civil Engineer", "Pharmacist", "Real Estate Agent",
 ];
-const SCHOOLS = [
-  "State University", "Community College", "Lakeside High School",
-  "Polytechnic Institute", "Riverside University", "Northgate High School",
-];
+const SCHOOL_SUFFIX = ["Senior High School", "High School", "Academy", "Preparatory School"];
+const SCHOOL_PREFIX = ["Fairfax", "Lincoln", "Roosevelt", "Westview", "Riverside", "Northgate", "Lakeside", "Jefferson"];
 
-// Small deterministic generator so builds are stable.
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -64,62 +75,119 @@ function rng(seed: number) {
     return s / 2 ** 32;
   };
 }
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function slugify(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
+// Hand-made showcase record that mirrors the design templates.
+const michael: Person = {
+  slug: "michael-j-williams-los-angeles-ca",
+  firstName: "Michael",
+  middleInitial: "J",
+  lastName: "Williams",
+  aka: ["Mike Williams", "Mikey Williams"],
+  age: 47,
+  city: "Los Angeles",
+  state: "CA",
+  zip: "90021",
+  phones: [
+    { number: "(310) 555-4521", type: "Mobile", carrier: "Verizon", status: "verified", lastSeen: "Aug 2026" },
+    { number: "(310) 555-8832", type: "Mobile", carrier: "T-Mobile", status: "new", lastSeen: "Mar 2025" },
+    { number: "(213) 555-1077", type: "Landline", carrier: "AT&T", status: null, lastSeen: "2021" },
+  ],
+  emails: [
+    { address: "michael.williams94@example.com", type: "Personal", status: "verified", lastSeen: "Sep 2026" },
+    { address: "mwilliams@example.net", type: "Personal", status: null, lastSeen: "2023" },
+    { address: "mike.w.official@example.org", type: "Personal", status: null, lastSeen: "2019" },
+  ],
+  addresses: [
+    { period: "2019–present", street: "1223 Wright St", city: "Century City", state: "CA", zip: "90021", type: "House", current: true },
+    { period: "2015–2019", street: "4471 Overland Ave", city: "Culver City", state: "CA", zip: "90230", type: "Apartment", current: false },
+    { period: "2012–2015", street: "892 Pico Blvd", city: "Santa Monica", state: "CA", zip: "90405", type: "Apartment", current: false },
+    { period: "2009–2012", street: "3305 Sepulveda Blvd", city: "Los Angeles", state: "CA", zip: "90034", type: "House", current: false },
+    { period: "2005–2009", street: "1150 6th St", city: "Manhattan Beach", state: "CA", zip: "90266", type: "Apartment", current: false },
+  ],
+  relatives: [
+    { name: "David Williams", ageBand: "50s", match: "Probable", basis: "Same last name · cross-referenced at the Century City address." },
+    { name: "Sheryl Williams", ageBand: "40s", match: "Probable", basis: "Same last name · cross-referenced at the Culver City address, 2015–2019." },
+    { name: "Delight Fitzgerald", ageBand: "30s", match: "Possible", basis: "Different last name · cross-referenced through a shared previous address." },
+  ],
+  school: { name: "Fairfax Senior High School", city: "Los Angeles", state: "CA", year: 1997 },
+  occupation: "Civil Engineer",
+  recordsUpdated: "2026-09-24",
+  backgroundReports: 3,
+  personalDetails: 1,
+};
 
 function makePeople(): Person[] {
   const r = rng(20261221);
-  const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
-  const phone = () =>
-    `(${200 + Math.floor(r() * 700)}) 555-${String(Math.floor(r() * 10000)).padStart(4, "0")}`;
-  const people: Person[] = [];
-  for (let i = 0; i < 60; i++) {
-    const firstName = FIRST[i % FIRST.length];
-    const lastName = LAST[(i * 7) % LAST.length];
+  const pick = <T,>(a: readonly T[]) => a[Math.floor(r() * a.length)];
+  const people: Person[] = [michael];
+  for (let i = 0; i < 140; i++) {
+    const firstName = FIRST[(i * 7) % FIRST.length];
+    const lastName = LAST[i % LAST.length];
     const middleInitial = String.fromCharCode(65 + Math.floor(r() * 26));
-    const [city, state, zip] = pick(PLACES);
-    const past = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, k) => {
-      const [c, st] = pick(PLACES);
-      const end = 2024 - k * 4;
-      return {
+    const [city, state, zip, area] = pick(PLACES);
+    const age = 22 + Math.floor(r() * 60);
+    const nAddr = 2 + Math.floor(r() * 4);
+    let end = 2026;
+    const addresses: Address[] = [];
+    for (let k = 0; k < nAddr; k++) {
+      const start = end - 2 - Math.floor(r() * 5);
+      const [c, st, z] = k === 0 ? [city, state, zip] : pick(PLACES);
+      addresses.push({
+        period: k === 0 ? `${start}–present` : `${start}–${end}`,
         street: `${100 + Math.floor(r() * 8900)} ${pick(STREETS)}`,
-        city: c,
-        state: st,
-        years: `${end - 3 - Math.floor(r() * 3)}–${end}`,
+        city: c, state: st, zip: z,
+        type: pick(["House", "Apartment", "Condo"] as const),
+        current: k === 0,
+      });
+      end = start;
+    }
+    const phones: Phone[] = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, k) => ({
+      number: `(${k === 0 ? area : pick(PLACES)[3]}) 555-${String(Math.floor(r() * 10000)).padStart(4, "0")}`,
+      type: k === 2 ? "Landline" : pick(["Mobile", "Mobile", "VoIP"] as const),
+      carrier: pick(CARRIERS),
+      status: k === 0 ? "verified" : r() > 0.6 ? "new" : null,
+      lastSeen: k === 0 ? `${pick(MONTHS)} 2026` : String(2026 - k * 2 - Math.floor(r() * 2)),
+    }));
+    const emails: Email[] = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, k) => ({
+      address: `${[firstName.toLowerCase() + "." + lastName.toLowerCase(), firstName[0].toLowerCase() + lastName.toLowerCase(), firstName.toLowerCase() + (60 + Math.floor(r() * 40))][k]}@${pick(DOMAINS).replace(/\..*/, "")}.example`,
+      type: k === 1 && r() > 0.5 ? "Work" : "Personal",
+      status: k === 0 ? "verified" : null,
+      lastSeen: k === 0 ? `${pick(MONTHS)} 2026` : String(2025 - k * 2),
+    }));
+    const relatives: Relative[] = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, k) => {
+      const same = r() > 0.35;
+      const rel = `${pick(FIRST)} ${same ? lastName : pick(LAST)}`;
+      const a = addresses[Math.min(k, addresses.length - 1)];
+      return {
+        name: rel,
+        ageBand: `${Math.max(20, Math.floor((age + (r() * 30 - 15)) / 10) * 10)}s`,
+        match: same ? "Probable" : "Possible",
+        basis: same
+          ? `Same last name · cross-referenced at the ${a.city} address.`
+          : `Different last name · cross-referenced through a shared previous address.`,
       };
     });
-    const relatives = Array.from(
-      { length: 2 + Math.floor(r() * 3) },
-      () => `${pick(FIRST)} ${r() > 0.4 ? lastName : pick(LAST)}`,
-    );
-    const associates = Array.from({ length: 2 + Math.floor(r() * 2) }, () => `${pick(FIRST)} ${pick(LAST)}`);
     const name = `${firstName} ${middleInitial} ${lastName}`;
+    const nick = NICK[firstName];
     people.push({
-      slug: `${slugify(name)}-${city.toLowerCase().replace(/\s+/g, "-")}-${state.toLowerCase()}-${i + 1}`,
-      firstName,
-      middleInitial,
-      lastName,
-      age: 24 + Math.floor(r() * 55),
-      city,
-      state,
-      zip,
-      currentStreet: `${100 + Math.floor(r() * 8900)} ${pick(STREETS)}`,
-      phones: Array.from({ length: 1 + Math.floor(r() * 2) }, phone),
-      emails: [`${firstName[0].toLowerCase()}${lastName.toLowerCase()}@example.com`],
-      pastAddresses: past,
-      relatives: [...new Set(relatives)],
-      associates: [...new Set(associates)],
-      education: pick(SCHOOLS),
-      occupation: pick(JOBS),
-      records: {
-        courts: Math.floor(r() * 3),
-        liens: Math.floor(r() * 2),
-        bankruptcies: r() > 0.85 ? 1 : 0,
-        properties: Math.floor(r() * 3),
+      slug: `${slugify(name)}-${slugify(city)}-${state.toLowerCase()}-${i + 1}`,
+      firstName, middleInitial, lastName,
+      aka: nick && r() > 0.3 ? nick.slice(0, 2).map((n) => `${n} ${lastName}`) : [],
+      age, city, state, zip,
+      phones, emails, addresses,
+      relatives: relatives.filter((x, idx, arr) => arr.findIndex((y) => y.name === x.name) === idx),
+      school: {
+        name: `${pick(SCHOOL_PREFIX)} ${pick(SCHOOL_SUFFIX)}`,
+        city: addresses[addresses.length - 1].city,
+        state: addresses[addresses.length - 1].state,
+        year: 2026 - age + 18,
       },
-      birthMonth: Math.floor(r() * 12),
+      occupation: pick(JOBS),
+      recordsUpdated: `2026-${String(1 + Math.floor(r() * 11)).padStart(2, "0")}-${String(1 + Math.floor(r() * 27)).padStart(2, "0")}`,
+      backgroundReports: Math.floor(r() * 4),
+      personalDetails: 1 + Math.floor(r() * 8),
     });
   }
   return people;
@@ -127,23 +195,39 @@ function makePeople(): Person[] {
 
 export const people: Person[] = makePeople();
 
-export const fullName = (p: Person) => `${p.firstName} ${p.middleInitial}. ${p.lastName}`;
+export const fullName = (p: Pick<Person, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`;
+export const location = (p: Pick<Person, "city" | "state">) => `${p.city}, ${p.state}`;
+export const dataPoints = (p: Person) => p.phones.length + p.emails.length + p.addresses.length + p.relatives.length + 1;
+export const detailCount = (p: Person) => dataPoints(p) + p.backgroundReports;
 
 export function getPerson(slug: string) {
   return people.find((p) => p.slug === slug);
 }
 
-export function searchPeople(q: { firstName?: string; lastName?: string; location?: string }) {
+/** Find the most likely profile for a name shown in a relatives list. */
+export function findByName(name: string) {
+  const [f, ...rest] = name.split(" ");
+  const l = rest.join(" ");
+  return people.find((p) => p.firstName === f && p.lastName === l);
+}
+
+export type Query = { firstName?: string; lastName?: string; location?: string; state?: string; ageMin?: number; ageMax?: number };
+
+export function searchPeople(q: Query) {
   const f = q.firstName?.trim().toLowerCase() ?? "";
   const l = q.lastName?.trim().toLowerCase() ?? "";
   const loc = q.location?.trim().toLowerCase() ?? "";
   return people.filter((p) => {
-    if (f && !p.firstName.toLowerCase().startsWith(f)) return false;
-    if (l && !p.lastName.toLowerCase().startsWith(l)) return false;
-    if (loc) {
+    if (f && !p.firstName.toLowerCase().includes(f) && !p.aka.some((a) => a.toLowerCase().startsWith(f))) return false;
+    if (l && !p.lastName.toLowerCase().includes(l)) return false;
+    if (q.state && p.state !== q.state) return false;
+    if (!q.state && loc) {
       const hay = `${p.city}, ${p.state} ${stateName(p.state)} ${p.zip}`.toLowerCase();
-      if (!hay.includes(loc)) return false;
+      const ok = loc.split(/,\s*/).every((part) => hay.includes(part));
+      if (!ok) return false;
     }
+    if (q.ageMin != null && p.age < q.ageMin) return false;
+    if (q.ageMax != null && q.ageMax < 100 && p.age > q.ageMax) return false;
     return true;
   });
 }
@@ -151,7 +235,7 @@ export function searchPeople(q: { firstName?: string; lastName?: string; locatio
 export function searchPhone(raw: string) {
   const digits = raw.replace(/\D/g, "");
   if (digits.length < 4) return [];
-  return people.filter((p) => p.phones.some((ph) => ph.replace(/\D/g, "").includes(digits)));
+  return people.filter((p) => p.phones.some((ph) => ph.number.replace(/\D/g, "").includes(digits)));
 }
 
 export const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
@@ -168,6 +252,9 @@ export function surnamesByLetter(letter: string) {
   return [...counts.entries()];
 }
 
+export const CITY_LIST = [...new Set(people.map((p) => location(p)))].sort();
+export const LAST_NAMES = [...new Set(people.map((p) => p.lastName))].sort();
+
 export const STATES: Record<string, string> = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
   CO: "Colorado", CT: "Connecticut", DC: "District of Columbia", DE: "Delaware",
@@ -183,12 +270,12 @@ export const STATES: Record<string, string> = {
 };
 export const stateName = (abbr: string) => STATES[abbr] ?? abbr;
 
-export const ZODIAC = [
-  "Capricorn", "Aquarius", "Pisces", "Aries", "Taurus", "Gemini",
-  "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius",
-];
+export function formatDate(d: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }) {
+  return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+}
 
 // ---------------------------------------------------------------- blog
+
 
 export type Post = {
   slug: string;
@@ -297,43 +384,38 @@ export const faqs: { q: string; a: string }[] = [
 
 export const plans = [
   {
-    id: "monthly",
-    name: "Monthly",
-    price: "$19.95",
-    period: "per month",
-    note: "Cancel anytime",
-    features: ["Unlimited people & phone searches", "Full profiles & address history", "Who's Searching for You alerts"],
+    id: "unlimited",
+    name: "Daali Unlimited",
+    blurb: "Unlimited files · cancel anytime",
+    price: "$4.95",
+    suffix: "/mo",
+    total: "$4.95/mo",
+    badge: "Best value",
+    cta: "Welcome to Daali Unlimited.",
   },
   {
-    id: "quarterly",
-    name: "Quarterly",
-    price: "$14.95",
-    period: "per month, billed every 3 months",
-    note: "Most popular",
-    features: ["Everything in Monthly", "Your Background Report", "Connections: family, neighbors, classmates"],
-    featured: true,
-  },
-  {
-    id: "annual",
-    name: "Annual",
+    id: "single",
+    name: "Complete Contact File",
+    blurb: "This file only · one-time payment",
     price: "$9.95",
-    period: "per month, billed yearly",
-    note: "Best value",
-    features: ["Everything in Quarterly", "Weekly horoscopes", "Priority support"],
+    suffix: "",
+    total: "$9.95",
+    badge: "",
+    cta: "Your contact file is unlocked.",
   },
-];
+] as const;
 
 // Members area sample activity for the demo account.
 export const demoMember = {
-  firstName: "Jordan",
+  firstName: "Alex",
   lastName: "Rivera",
   city: "Austin",
   state: "TX",
   zip: "78704",
-  plan: "Quarterly",
+  plan: "Daali Unlimited",
   renews: "2027-03-14",
   searchHistory: [
-    { firstName: "Maya", lastName: "Moreno", location: "Texas", date: "2026-12-18" },
+    { firstName: "Michael", lastName: "Williams", location: "Los Angeles, CA", date: "2026-12-18" },
     { firstName: "Theo", lastName: "Sullivan", location: "", date: "2026-12-11" },
     { firstName: "Priya", lastName: "Patel", location: "CA", date: "2026-12-03" },
     { firstName: "Lucas", lastName: "Garcia", location: "Denver", date: "2026-11-27" },

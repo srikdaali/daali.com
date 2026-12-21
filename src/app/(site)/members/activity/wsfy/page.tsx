@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
-import { VerifyDialog } from "@/components/VerifyDialog";
+import { VerifyDialog } from "@/components/members/VerifyDialog";
 import { demoMember } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Who's searching for you" };
 
 export default function WhoIsSearching() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <section className="card p-6 sm:p-8">
-        <h2 className="font-display text-3xl">Recent interest in your name</h2>
-        <p className="mt-1 text-muted">We show the area a search came from, never the person behind it.</p>
-        <ol className="mt-8 space-y-4">
+    <div className="dl-split">
+      <section className="dl-panel">
+        <p className="lab">Recent interest in your name</p>
+        <h2>{demoMember.searchedBy.length} lookups in the last month</h2>
+        <p>We show the area a search came from, never the person behind it.</p>
+        <ul className="dl-rows">
           {demoMember.searchedBy.map((s, i) => (
-            <li key={i} className="flex items-center gap-4 rounded-2xl border border-line p-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sage-soft text-xl" aria-hidden="true">📍</span>
-              <div className="flex-1">
-                <p className="font-semibold">{s.who}</p>
-                <p className="text-sm text-muted">{s.reason}</p>
-              </div>
-              <span className="text-sm font-semibold text-muted">{s.when}</span>
+            <li key={i}>
+              <span>
+                <b style={{ fontWeight: 600 }}>{s.who}</b>
+                <span className="dl-muted" style={{ display: "block", fontSize: 13 }}>{s.reason}</span>
+              </span>
+              <span className="m">{s.when}</span>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
-      <aside className="card space-y-3 bg-marigold-soft p-6">
-        <h2 className="font-display text-xl">Get an alert next time</h2>
-        <p className="text-sm text-ink/75">Verify your profile and we&apos;ll email you when someone searches your name.</p>
-        <VerifyDialog label="Turn on alerts" defaults={demoMember} />
+      <aside className="dl-panel ink">
+        <p className="lab">Alerts</p>
+        <h2>Know next time</h2>
+        <p>Verify your profile and we&apos;ll email you when someone searches your name.</p>
+        <VerifyDialog label="Turn on alerts" />
       </aside>
     </div>
   );

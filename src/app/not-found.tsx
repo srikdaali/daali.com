@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import { BrandMark } from "@/components/Brand";
+import "@/styles/site.css";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center px-5 py-24 text-center">
-      <LogoMark className="h-16 w-16" />
-      <h1 className="mt-6 font-display text-4xl">We couldn&apos;t find that page.</h1>
-      <p className="mt-3 text-muted">It may have moved, or the link may be mistyped.</p>
-      <Link href="/" className="btn-ink mt-8">Back to home</Link>
-    </div>
+    <main id="main" className="dl-404">
+      <BrandMark size={56} />
+      <p className="dl-eyebrow" style={{ marginTop: 24 }}>404</p>
+      <h1 className="dl-h1">We couldn&apos;t find that page.</h1>
+      <p className="dl-lede" style={{ margin: "12px auto 32px" }}>It may have moved, or the link may be mistyped.</p>
+      <Link href="/" className="dl-btn ink">Back to home</Link>
+    </main>
   );
 }

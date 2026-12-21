@@ -1,65 +1,56 @@
-@import "tailwindcss";
+/* Tailwind theme + utilities only. No preflight: the daali templates bring their own base styles. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
-@theme {
-  --color-ink: #1e1a4a;
-  --color-ink-soft: #2e2970;
-  --color-iris: #5b55d6;
-  --color-marigold: #f2a93b;
-  --color-marigold-soft: #fde9c6;
-  --color-sage: #4f7d6a;
-  --color-sage-soft: #dcebe3;
-  --color-paper: #fbf7f0;
-  --color-card: #ffffff;
-  --color-line: #e7dfd1;
-  --color-muted: #6b6780;
-  --color-rose: #c2465a;
-
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-
-  --radius-card: 1.25rem;
+:root {
+  --ink: #0e2620;
+  --ink-deep: #081915;
+  --parchment: #f7f2e7;
+  --parchment-dim: #efe8d8;
+  --accent: #e01f87;
+  --accent-bright: #ff4fcb;
+  --sage: #8aa68c;
+  --charcoal: #1b231f;
+  --line: rgba(27, 35, 31, 0.14);
+  --line-dark: rgba(247, 242, 231, 0.16);
 }
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-deep: var(--ink-deep);
+  --color-parchment: var(--parchment);
+  --color-parchment-dim: var(--parchment-dim);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-sage: var(--sage);
+  --color-charcoal: var(--charcoal);
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  min-height: 100vh;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--charcoal);
+  background: var(--parchment);
+  -webkit-font-smoothing: antialiased;
 }
 
-.petal-bg {
-  background-image:
-    radial-gradient(circle at 15% 20%, rgba(242, 169, 59, 0.22) 0, transparent 38%),
-    radial-gradient(circle at 85% 0%, rgba(91, 85, 214, 0.35) 0, transparent 45%),
-    radial-gradient(circle at 70% 100%, rgba(79, 125, 106, 0.25) 0, transparent 40%);
+img, svg { vertical-align: middle; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-@utility field {
-  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted/80 outline-none transition focus:border-iris focus:ring-4 focus:ring-iris/15;
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 200;
+  background: var(--ink); color: var(--parchment); padding: 10px 16px; border-radius: 999px;
+  font-weight: 600; text-decoration: none;
 }
-
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-none focus-visible:ring-4;
-}
-@utility btn-primary {
-  @apply btn bg-marigold text-ink hover:bg-[#e89a24] focus-visible:ring-marigold/40;
-}
-@utility btn-ink {
-  @apply btn bg-ink text-white hover:bg-ink-soft focus-visible:ring-iris/30;
-}
-@utility btn-ghost {
-  @apply btn border border-line bg-white text-ink hover:border-ink/40;
-}
-
-@utility card {
-  @apply rounded-[var(--radius-card)] border border-line bg-card shadow-[0_1px_0_rgba(30,26,74,0.04),0_12px_32px_-20px_rgba(30,26,74,0.25)];
-}
-
-@utility eyebrow {
-  @apply text-xs font-bold uppercase tracking-[0.18em] text-iris;
-}
-
-.prose-daali p {
-  @apply mb-5 leading-relaxed text-ink/85;
-}
-.prose-daali h2 {
-  @apply mt-10 mb-3 font-display text-2xl text-ink;
-}
+.skip-link:focus { top: 12px; }

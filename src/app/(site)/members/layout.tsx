@@ -1,17 +1,29 @@
-import { MemberNav } from "@/components/MemberNav";
+import { Suspense } from "react";
+import { Journey } from "@/components/PageIntro";
+import { MemberGreeting } from "@/components/members/MemberGreeting";
+import { MemberSubnav } from "@/components/members/MemberSubnav";
 import { demoMember } from "@/lib/data";
 
 export default function MembersLayout({ children }: LayoutProps<"/members">) {
   return (
     <>
-      <section className="petal-bg bg-ink text-white">
-        <div className="mx-auto max-w-7xl px-5 pt-10 pb-4">
-          <p className="text-sm text-white/60">Member area · demo account</p>
-          <h1 className="mt-1 font-display text-4xl">Hello, {demoMember.firstName}.</h1>
-          <div className="mt-6"><MemberNav /></div>
+      <section className="dl-band slim">
+        <div className="dl-band-inner">
+          <p className="dl-eyebrow">Member area · demo account</p>
+          <h1 className="dl-h1">
+            <Suspense fallback={<>Hello, {demoMember.firstName}.</>}>
+              <MemberGreeting />
+            </Suspense>
+          </h1>
         </div>
+        <Journey />
       </section>
-      <div className="mx-auto max-w-7xl px-5 py-10">{children}</div>
+      <div className="dl-page" style={{ paddingTop: 0 }}>
+        <Suspense fallback={<nav className="dl-subnav" aria-label="Member area" />}>
+          <MemberSubnav />
+        </Suspense>
+        {children}
+      </div>
     </>
   );
 }

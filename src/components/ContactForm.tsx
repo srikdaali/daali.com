@@ -5,22 +5,29 @@ import { useState } from "react";
 export function ContactForm() {
   const [sent, setSent] = useState(false);
   if (sent)
-    return <p className="card p-8 text-center font-display text-2xl">Thanks! We&apos;ll reply within one business day.</p>;
-  return (
-    <form className="card space-y-4 p-8" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <input aria-label="Name" placeholder="Name" required className="field" />
-        <input aria-label="Email" type="email" placeholder="Email" required className="field" />
+    return (
+      <div className="dl-card paper" style={{ textAlign: "center" }}>
+        <p className="dl-h2">Thanks, we got it.</p>
+        <p className="dl-muted">We reply within one business day.</p>
       </div>
-      <select aria-label="Topic" className="field" defaultValue="">
-        <option value="" disabled>What can we help with?</option>
-        <option>Membership & billing</option>
-        <option>Correct or remove my information</option>
-        <option>Technical problem</option>
-        <option>Something else</option>
-      </select>
-      <textarea aria-label="Message" placeholder="Message" rows={5} required className="field" />
-      <button className="btn-ink">Send message</button>
+    );
+  return (
+    <form className="dl-card paper" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+      <div className="dl-grid c2">
+        <div className="dl-field"><label htmlFor="c-name">Name</label><input id="c-name" className="dl-input" required autoComplete="name" /></div>
+        <div className="dl-field"><label htmlFor="c-email">Email</label><input id="c-email" type="email" className="dl-input" required autoComplete="email" /></div>
+      </div>
+      <div className="dl-field">
+        <label htmlFor="c-topic">Topic</label>
+        <select id="c-topic" className="dl-input" defaultValue="Membership & billing">
+          <option>Membership &amp; billing</option>
+          <option>Correct or remove my information</option>
+          <option>Technical problem</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div className="dl-field"><label htmlFor="c-msg">Message</label><textarea id="c-msg" className="dl-input" rows={5} required /></div>
+      <button className="dl-btn accent">Send message</button>
     </form>
   );
 }
