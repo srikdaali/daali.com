@@ -8,8 +8,10 @@
 
 begin;
 
-create extension if not exists pgcrypto;  -- gen_random_uuid()
-create extension if not exists citext;    -- case-insensitive email columns
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;  -- gen_random_uuid()
+create extension if not exists citext with schema extensions;    -- case-insensitive email columns
+set local search_path = public, extensions;
 
 -- Keeps updated_at current on every UPDATE.
 create or replace function public.set_updated_at()
