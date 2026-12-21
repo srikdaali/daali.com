@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1e1a4a;
+  --color-ink-soft: #2e2970;
+  --color-iris: #5b55d6;
+  --color-marigold: #f2a93b;
+  --color-marigold-soft: #fde9c6;
+  --color-sage: #4f7d6a;
+  --color-sage-soft: #dcebe3;
+  --color-paper: #fbf7f0;
+  --color-card: #ffffff;
+  --color-line: #e7dfd1;
+  --color-muted: #6b6780;
+  --color-rose: #c2465a;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-card: 1.25rem;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.petal-bg {
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(242, 169, 59, 0.22) 0, transparent 38%),
+    radial-gradient(circle at 85% 0%, rgba(91, 85, 214, 0.35) 0, transparent 45%),
+    radial-gradient(circle at 70% 100%, rgba(79, 125, 106, 0.25) 0, transparent 40%);
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted/80 outline-none transition focus:border-iris focus:ring-4 focus:ring-iris/15;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-none focus-visible:ring-4;
+}
+@utility btn-primary {
+  @apply btn bg-marigold text-ink hover:bg-[#e89a24] focus-visible:ring-marigold/40;
+}
+@utility btn-ink {
+  @apply btn bg-ink text-white hover:bg-ink-soft focus-visible:ring-iris/30;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-white text-ink hover:border-ink/40;
+}
+
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-card shadow-[0_1px_0_rgba(30,26,74,0.04),0_12px_32px_-20px_rgba(30,26,74,0.25)];
+}
+
+@utility eyebrow {
+  @apply text-xs font-bold uppercase tracking-[0.18em] text-iris;
+}
+
+.prose-daali p {
+  @apply mb-5 leading-relaxed text-ink/85;
+}
+.prose-daali h2 {
+  @apply mt-10 mb-3 font-display text-2xl text-ink;
+}
